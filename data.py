@@ -4,6 +4,7 @@ import csv
 from pathlib import Path
 import shutil
 import subprocess
+import os
 from urllib.request import urlretrieve
 from zipfile import ZipFile
 import cv2
@@ -72,9 +73,10 @@ def download(kind, root):
         if kind=="det":
             urlretrieve(DET,temp)
         else:
-            if not shutil.which("gdown"):
+            gdown = os.environ.get("GDOWN") or shutil.which("gdown")
+            if not gdown:
                 raise SystemExit("Install gdown or place "+MOT+" at "+str(archive))
-            subprocess.run(["gdown","1rqnKe9IgU_crMaxRoel9_nuUsMEBBVQu","-O",str(temp)],check=True)
+            subprocess.run([gdown,"1rqnKe9IgU_crMaxRoel9_nuUsMEBBVQu","-O",str(temp)],check=True)
         with ZipFile(temp):
             pass
         temp.replace(archive)

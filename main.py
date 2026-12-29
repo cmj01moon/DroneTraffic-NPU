@@ -159,11 +159,14 @@ def run(engine,a,mode):
     total = lambda field: sum(r[field] for r in rows)
     summary = dict(mode=mode,frames=len(rows),calls=total("calls"),app_fps=len(rows)/elapsed,
                    ms_per_frame=elapsed*1000/len(rows),mean_vehicles=total("vehicles")/len(rows),
+                   obb_alerts_per_frame=total("obb_alerts")/len(rows),
+                   aabb_alerts_per_frame=total("aabb_alerts")/len(rows),
                    positive=rows[-1]["positive"],negative=rows[-1]["negative"])
     summary.update({k:total(k)/len(rows) for k in rows[0] if k.endswith("_ms")})
     if a.det_gt or a.mot_gt:
         tp,fp,fn = map(total,("tp","fp","fn"))
-        summary.update(tp=tp,fp=fp,fn=fn,precision=tp/max(1,tp+fp),recall=tp/max(1,tp+fn),
+        summary.update(gt=total("gt"),roi_gt=total("roi_gt"),roi_tp=total("roi_tp"),
+                       tp=tp,fp=fp,fn=fn,precision=tp/max(1,tp+fp),recall=tp/max(1,tp+fn),
                        f1=2*tp/max(1,2*tp+fp+fn),mae=total("count_error")/len(rows),
                        roi_recall=total("roi_tp")/total("roi_gt") if total("roi_gt") else None)
     dump(out/"summary.json",summary)
