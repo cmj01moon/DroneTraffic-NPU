@@ -9,7 +9,7 @@ import unittest
 import cv2
 import numpy as np
 
-from vision import Detection, rect, decode, infer
+from vision import Detection, rect, decode, infer, letterbox, restore_example, load_engine
 from data import annotations, evaluate
 from traffic import Tracker, cells, stats
 from main import main, options, run, MODES
@@ -19,9 +19,9 @@ class Fixture:
     """Simulate the decoded output of a single bright synthetic object."""
     def run(self, inputs):
         frame = inputs[0]
-        assert frame.shape==(1,1024,1024,3) and frame.dtype==np.uint8
+        assert frame.shape==(1024,1024,3) and frame.flags.c_contiguous and frame.dtype==np.uint8
         rows = np.zeros((1,300,7),np.float32)
-        x,y,w,h = cv2.boundingRect((frame[0,:,:,0]>230).astype("uint8"))
+        x,y,w,h = cv2.boundingRect((frame[:,:,0]>230).astype("uint8"))
         if w and h:
             rows[0,0] = [x+w/2,y+h/2,w,h,.91,10,0]
         return [rows]
@@ -32,6 +32,37 @@ def car(x,y):
 
 
 class Project(unittest.TestCase):
+    def test_model_metadata_and_hwc(self):
+        from types import SimpleNamespace
+        class Runtime(Fixture):
+            def get_input_tensors_info(self):
+                return [dict(name="images",shape=[1,1024,1024,3],dtype=np.uint8)]
+            def get_output_tensors_info(self):
+                return [dict(name="output0",shape=[1,300,7],dtype=np.float32)]
+        with patch.dict("sys.modules", {"dx_engine":SimpleNamespace(InferenceEngine=lambda p: Runtime())}):
+            engine = load_engine("sample.dxnn")
+        data,transform = letterbox(np.full((1196,1164,3),[16,27,42],np.uint8))
+        self.assertEqual(transform,(1024/1196,13,0))
+        self.assertEqual(data[0,12].tolist(),[114]*3)
+        self.assertEqual(data[0,13].tolist(),[42,27,16])
+        self.assertEqual(data[0,-14].tolist(),[114]*3)
+        self.assertEqual(engine.run([data])[0].shape,(1,300,7))
+        values = np.array([135.07,464.26,19.383,64.232,.94251,9,.39412])
+        info = restore_example(values,transform,(0,0,1164,1196),.3)
+        np.testing.assert_allclose([info[k] for k in ("cx","cy","width","height","degrees")],
+                                   [142.6,542.2,22.6,75.0,22.6],atol=.06)
+
+    def test_clip_swap_and_offset(self):
+        row = np.array([0.,400.,30.,60.,.7,10,-np.pi/6])
+        box = restore_example(row,(2,40,0),(100,200,180,300),.3)
+        self.assertTrue(box["swapped"])
+        np.testing.assert_allclose([box[k] for k in ("cx","cy","width","height","degrees")],
+                                   [100,299,30,15,60])
+        raw = np.zeros((1,300,7),np.float32)
+        raw[0,0] = row
+        d = decode([raw],(2,40,0),(100,200,180,300),3,.3)
+        np.testing.assert_allclose(d[0].center,[100,299],atol=.001)
+
     def test_vis(self):
         with TemporaryDirectory() as temp:
             txt = Path(temp)/"gt.txt"

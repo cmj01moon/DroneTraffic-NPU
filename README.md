@@ -4,34 +4,44 @@
 
 DEEPX 교육키트의 YOLO26n-OBB로 차량을 검출하고, 지정 영역 침범·격자별 밀집도·방향별 통행량을 계산한다. 터미널 실행이 기본이다. 모델, 강의자료, 원본 데이터는 저장소에 포함하지 않는다. CI의 합성 추론과 실제 NPU 실행을 구분한다. 실제 NPU 성능은 키트에서 측정해야 한다.
 
-## 1. 키트 준비
+## 1. 키트에서 처음 실행하기
 
-Linux, Bash, Python 3.9+, NumPy, OpenCV 4, DX-RT 및 같은 환경의 `dx_engine`이 필요하다. 강의용 DX-All-Suite 환경을 우선 사용한다. 키트의 실제 설치 경로와 SDK 버전은 장비별로 확인한다. 기존 SDK를 덮어쓰지 않는다.
+강의 기준은 Orange Pi 5 Plus, Ubuntu Jammy, DX-M1, DX-All-Suite 2.3.0과 DX-RT 3.3.0이다. 미리 설치된 교육키트에서 Bash와 DX-Runtime의 Python, NumPy, OpenCV, dx_engine을 사용한다. 아래 명령은 프로젝트 루트에서 실행한다.
 
 ```bash
 git clone https://github.com/cmj01moon/DroneTraffic-NPU.git
 cd DroneTraffic-NPU
+export DX_ALL_SUITE="$HOME/Workspace/dx-all-suite"
+source "$DX_ALL_SUITE/dx-runtime/venv-dx-runtime/bin/activate"
 bash kit.sh check
+bash kit.sh dota
 ```
 
-Git 없이 받으려면 위 블록 대신 다음을 사용한다.
+이미 clone했다면 기존 저장소에서 `git pull --ff-only`를 실행하고 위의 export부터 진행한다. ZIP만 받았다면 Git 명령 대신 다음을 실행하고 위의 export부터 진행한다.
 
 ```bash
 wget -O traffic.zip https://github.com/cmj01moon/DroneTraffic-NPU/archive/refs/heads/main.zip
 unzip traffic.zip
 cd DroneTraffic-NPU-main
-bash kit.sh check
 ```
 
-`check`는 홈 디렉터리에서 가상환경 후보, P0284.png, OBB 모델을 찾고 NPU 상태와 Python 모듈을 확인한다. 프로젝트에서 작성한 점검 스크립트다. 모듈 오류가 나면 출력된 경로 중 실습에 사용하는 신뢰할 수 있는 환경을 선택한다. 아래 경로는 예시이며 실제 출력값으로 바꾼다.
+### 첫 결과 확인
 
-```bash
-source /path/to/course/venv/bin/activate
-export MODEL="/path/to/assets/models/yolo26n-obb.dxnn"
-bash kit.sh check
-```
+`check`는 NPU 상태, 가상환경, 모델 경로를 출력한다. `dota`는 추가 다운로드 없이 키트의 P0284.png를 전체 이미지 1회 방식으로 처리한다. 워밍업은 별도다. 결과는 `outputs/dota/baseline/P0284.jpg`, `raw.json`, `summary.json`에 남는다. 명령 실행 시 처음 표시하는 Course reference는 비교용이다. 실제 값은 마지막 JSON에서 확인한다.
 
-- `MODEL` 미지정 시 `DX_ROOT` 아래에서 두 파일명 `yolo26n-obb.dxnn`, `yolo26-n-obb_1024x1024.dxnn` 중 정렬상 첫 파일을 찾는다. 기본 검색 범위는 `$HOME`이다. 여러 모델이 있으면 반드시 원하는 절대경로를 지정한다.
+| 항목 | 16번 실습의 참고값 |
+|---|---|
+| 원본 가로 × 세로 | 1164 × 1196 |
+| scale, 왼쪽·위쪽 여백 | 0.856187, 13, 0 |
+| mean_vehicles / mean_large / mean_small | 46 / 34 / 12 |
+| 최고점 차량 중심, 폭·높이, 각도 | (142.6, 542.2), 22.6 × 75.0, 22.6° |
+
+해당 값은 동일 모델·사진·confidence 0.3을 사용한 강의 출력이다. 결과가 다르면 모델 경로와 `raw.json`의 입력, scale_pad, raw, restored를 확인한다. VisDrone에 위 개수 기준을 적용하지 않는다.
+
+### 설치 위치가 다른 경우
+
+- 스크립트는 지정한 `MODEL`을 우선한다. 없으면 Notebook의 `~/Workspace/dx-app-examples/assets/models/yolo26n-obb.dxnn`, DX-APP의 `$DX_ALL_SUITE/dx-runtime/dx_app/assets/models/yolo26n-obb.dxnn` 순으로 찾는다. 둘 다 없으면 `DX_ROOT`(기본 홈) 아래에서 알려진 파일명을 검색한다.
+- `DX_EXAMPLES`로 Notebook 디렉터리, `DOTA_SAMPLE`로 사진 경로를 지정할 수 있다. 사진 기본값은 `$DX_ALL_SUITE/dx-runtime/dx_app/sample/dota8_test/P0284.png`이다. 가상환경이 활성화되지 않았을 때 kit.sh는 기본 실습 venv의 Python을 우선 사용한다. data.py를 직접 실행하기 전에는 위 source 명령을 사용한다.
 - 강의 파일이 없으면 [DEEPX DX-APP](https://github.com/DEEPX-AI/dx_app/blob/main/MODELS.md)에서 설치 SDK에 호환되는 YOLO26-n-obb를 확인한다. 동명 모델도 출력 규격을 확인한다. 일반 detection 모델이나 raw head 출력은 지원하지 않는다.
 - 실습 환경에서 `python3 -c "import dx_engine,cv2,numpy"`가 성공해야 한다. `dx_engine`이 없으면 키트의 DX-RT Python 환경을 확인한다. 일반 PC에서 CPU 테스트만 하려면 별도 venv에 `python3 -m pip install numpy==1.26.4 opencv-python-headless==4.10.0.84`를 설치하고 `python3 -m unittest -v`를 실행한다.
 
@@ -63,11 +73,7 @@ bash kit.sh demo --task intrusion --roi .2 .3 .7 .25 .8 .6 .2 .7
 bash kit.sh baseline --task intrusion --box aabb -o outputs/horizontal
 ```
 
-DOTA8 실습 사진은 경로를 확인한 뒤 직접 지정한다. `kit.sh`가 자동으로 찾은 모델 경로를 직접 실행에도 쓰려면 먼저 `export MODEL`로 지정한다.
-
-```bash
-python3 main.py -m "$MODEL" -i /path/to/sample/dota8_test/P0284.png --task intrusion --mode compare -o outputs/dota
-```
+DOTA에서도 세 모드 비교는 `bash kit.sh dota --mode compare`로 실행한다. 기본 시연과 결과를 별도로 보관하려면 `-o outputs/dota-compare`를 붙인다.
 
 ## 3. VisDrone-MOT 통행량
 
@@ -87,7 +93,7 @@ bash kit.sh track --mode roi --task tracking --limit 60
 ```bash
 ls datasets/VisDrone2019-MOT-val/sequences
 bash kit.sh track --mode compare --line .1 .5 .9 .5 --limit 30
-python3 main.py -m "$MODEL" -i road.mp4 --task all --mode roi --limit 80 -o outputs/road
+bash kit.sh run -i road.mp4 --task all --mode roi --limit 80 -o outputs/road
 ```
 
 - `--roi`는 좌상단을 원점으로 가로·세로 길이로 나눈 0~1 좌표 네 쌍이다. 볼록 사각형을 둘레 순서대로 지정한다. 기본은 x 25~75%, y 30~70%이다. ROI crop은 경계마다 폭·높이의 15%씩 확장한다.
@@ -111,24 +117,25 @@ bash kit.sh bench --limit 0 -o outputs/full
 ## 5. 발표용 로그와 모델 규격
 
 ```bash
-dxrt-cli -s
-parse_model -m "$MODEL" -v
-run_model -m "$MODEL" -l 100 | tail -4
+dxrt-cli --status
+bash kit.sh profile
+cat outputs/parse.txt
+tail -4 outputs/model.txt
 cat outputs/demo/roi/raw.json
 cat outputs/demo/roi/summary.json
 ```
 
-`bash kit.sh profile`은 구형/신형 명령 이름을 찾아 `outputs/parse.txt`와 `outputs/model.txt`로 남긴다. 과제용 예시 규격을 사용하므로 실제 tensor 이름과 task dependencies는 해당 키트에서 확인한다.
+`bash kit.sh profile`은 선택한 모델에 대해 `parse_model -m "$MODEL" -v`와 `run_model -m "$MODEL" -l 100`을 실행한다. 구형/신형 명령 이름을 찾아 `outputs/parse.txt`와 `outputs/model.txt`로 남긴다. 과제용 예시 규격을 사용하므로 실제 tensor 이름과 task dependencies는 해당 키트에서 확인한다.
 
 | 단계 | 데이터 | 처리 |
 |---|---|---|
 | 읽기 | H×W×3 BGR uint8 | CPU |
-| 전처리 | RGB letterbox, 여백 114, [1,1024,1024,3] uint8 | CPU |
+| 전처리 | RGB letterbox, 여백 114, 연속 배열 (1024,1024,3) uint8 | CPU |
 | 추론 | dx_engine.InferenceEngine.run([data]), 출력 [1,300,7] float | DX-RT, NPU 및 모델 내부 CPU task |
 | 복원 | cx, cy, width, height, confidence, DOTA class, radian | CPU |
 | 출력 | 회전 꼭짓점, 침범 비율, 격자, 추적 ID | CPU |
 
-입력은 255로 나누지 않는다. 이미 decode된 점수에 sigmoid를 다시 적용하지 않는다. `raw.json`은 첫 프레임 타일별 대표 행과 복원값을 담는다. 차량 후보가 없으면 최고점 행을 기록한다. 중심은 (cx−padX)/scale+cropX, (cy−padY)/scale+cropY로 복원하고 폭과 높이는 scale로 나눈다. 각도는 OpenCV용 degree로 바꾼다. 후보 300개는 최종 차량 수가 아니다. 기본 confidence는 0.3이다.
+모델 메타데이터는 images [1,1024,1024,3]이고 실제 Python 호출은 HWC 배열 하나를 리스트에 담는다. npu_0 이후 cpu_0이 상위 300개를 선택한다. 단일 입력 안에서는 별도 NMS가 없다. 입력은 255로 나누지 않는다. 이미 decode된 점수에 sigmoid를 다시 적용하지 않는다. `raw.json`은 첫 프레임 타일별 대표 행과 복원값을 담는다. 차량 후보가 없으면 최고점 행을 기록한다. 중심은 (cx−padX)/scale+cropX, (cy−padY)/scale+cropY로 복원하고 폭과 높이는 scale로 나눈다. 각도는 180° 주기로 정리한 뒤 90° 이상이면 폭과 높이를 맞바꿔 [0°, 90°)에 맞춘다. 중심을 입력 사진 또는 타일의 유효 픽셀 범위로 제한하고 타일 시작점을 더한다. 후보 300개는 최종 차량 수가 아니다. 기본 confidence는 0.3이다.
 
 결과는 출력 폴더의 모드별 하위 디렉터리에 저장된다. `settings.json`은 인자, `objects.jsonl`은 차량별 좌표와 두 침범 비율, `frames.csv`는 단계별 ms와 카운트, `summary.json`은 평균과 누적 통계, `result.avi`는 연속 입력의 결과다. 같은 경로에 다시 실행하면 동명의 파일이 바뀌므로 보존할 실험은 `-o`로 분리한다.
 

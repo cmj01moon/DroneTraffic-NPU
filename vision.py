@@ -63,8 +63,12 @@ def letterbox(image):
     s = SIZE / max(h, w)
     nw, nh = max(1, round(w*s)), max(1, round(h*s))
     x, y = (SIZE-nw)//2, (SIZE-nh)//2
-    data = np.full((1, SIZE, SIZE, 3), 114, np.uint8)
-    data[0, y:y+nh, x:x+nw] = cv2.cvtColor(cv2.resize(image, (nw, nh)), cv2.COLOR_BGR2RGB)
+    # The model declares NHWC; DX-RT's run([image]) receives one HWC buffer.
+    rgb = cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
+    if (nw, nh) != (w, h):
+        rgb = cv2.resize(rgb, (nw, nh), interpolation=cv2.INTER_LINEAR)
+    data = cv2.copyMakeBorder(rgb, y, SIZE-nh-y, x, SIZE-nw-x,
+                              cv2.BORDER_CONSTANT, value=(114,114,114))
     return data, (s, x, y)
 
 
@@ -77,16 +81,14 @@ def decode(raw, transform, crop, tile, threshold):
     rows = data.reshape(300, 7)
     if not np.isfinite(rows).all() or rows[:,4].min() < 0 or rows[:,4].max() > 1.001:
         raise ValueError("Wrong OBB tensor format. Check score range, model and CPU task.")
-    s, px, py = transform
-    x0, y0, x1, y1 = crop
     found = []
-    for x,y,w,h,score,cls,angle in rows[rows[:,4] >= threshold].tolist():
-        if cls not in DOTA_VEHICLES or min(w,h) <= 0:
+    for row in rows[rows[:,4] >= threshold]:
+        if row[5] not in DOTA_VEHICLES or min(row[2],row[3]) <= 0:
             continue
-        cx, cy = (x-px)/s+x0, (y-py)/s+y0
-        if x0 <= cx < x1 and y0 <= cy < y1:
-            poly = cv2.boxPoints(((cx,cy), (w/s,h/s), math.degrees(angle)))
-            found.append(Detection(poly, score, int(cls), tile))
+        box = restore_example(row, transform, crop, threshold)
+        poly = cv2.boxPoints(((box["cx"],box["cy"]), (box["width"],box["height"]),
+                             box["degrees"]))
+        found.append(Detection(poly, float(row[4]), int(row[5]), tile))
     return found
 
 
@@ -121,9 +123,17 @@ def load_engine(path):
 def restore_example(row,transform,crop,threshold):
     s,px,py = transform
     x,y,w,h,score,cls,angle = row.tolist()
-    cx,cy = (x-px)/s+crop[0], (y-py)/s+crop[1]
+    x0,y0,x1,y1 = crop
+    cx = x0 + min(max((x-px)/s, 0.), x1-x0-1)
+    cy = y0 + min(max((y-py)/s, 0.), y1-y0-1)
+    # OBB is unchanged by swapping axes and rotating by a quarter turn.
+    angle %= math.pi
+    swapped = angle >= math.pi/2
+    if swapped:
+        w,h = h,w
+        angle -= math.pi/2
     return dict(cx=cx,cy=cy,width=w/s,height=h/s,degrees=math.degrees(angle),
-                vehicle=cls in DOTA_VEHICLES,above_threshold=score>=threshold)
+                swapped=swapped,vehicle=cls in DOTA_VEHICLES,above_threshold=score>=threshold)
 
 
 def infer(engine, image, mode, roi, args, trace=False):
@@ -149,7 +159,8 @@ def infer(engine, image, mode, roi, args, trace=False):
             rows = arr.reshape(-1,7)
             ids = np.where(np.isin(rows[:,5], list(DOTA_VEHICLES)))[0]
             best = ids[np.argmax(rows[ids,4])] if len(ids) else np.argmax(rows[:,4])
-            samples.append(dict(crop=crop,scale_pad=transform,shape=list(arr.shape),
+            samples.append(dict(input_shape=list(data.shape),input_dtype=str(data.dtype),
+                                contiguous=data.flags.c_contiguous,crop=crop,scale_pad=transform,shape=list(arr.shape),
                                 dtype=str(arr.dtype),score_range=[float(rows[:,4].min()),float(rows[:,4].max())],
                                 raw=rows[best].tolist(),kept_before_merge=len(batch),
                                 restored=restore_example(rows[best],transform,crop,args.conf)))

@@ -115,6 +115,8 @@ def run(engine,a,mode):
                     print(mode,"first tile",trace[0])
                 analysis = clock()
                 frame,counts,records = draw(image,dets,roi,line,tracker,a,mode)
+                counts["large"] = sum(d.cls==9 for d in dets)
+                counts["small"] = sum(d.cls==10 for d in dets)
                 after = clock()
                 ev = {}
                 if a.det_gt:
@@ -159,6 +161,7 @@ def run(engine,a,mode):
     total = lambda field: sum(r[field] for r in rows)
     summary = dict(mode=mode,frames=len(rows),calls=total("calls"),app_fps=len(rows)/elapsed,
                    ms_per_frame=elapsed*1000/len(rows),mean_vehicles=total("vehicles")/len(rows),
+                   mean_large=total("large")/len(rows),mean_small=total("small")/len(rows),
                    obb_alerts_per_frame=total("obb_alerts")/len(rows),
                    aabb_alerts_per_frame=total("aabb_alerts")/len(rows),
                    positive=rows[-1]["positive"],negative=rows[-1]["negative"])
@@ -180,7 +183,7 @@ def main(argv=None):
         raise SystemExit(f"Check input {a.input} and model {a.model}. Run bash kit.sh check.")
     engine = load_engine(a.model)
     for _ in range(a.warmup):
-        engine.run([np.full((1,1024,1024,3),114,np.uint8)])
+        engine.run([np.full((1024,1024,3),114,np.uint8)])
     modes = MODES if a.mode=="compare" else [a.mode]
     results = [run(engine,a,m) for m in modes]
     if len(results)>1:
