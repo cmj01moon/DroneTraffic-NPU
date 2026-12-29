@@ -30,6 +30,11 @@ bash kit.sh check
 bash kit.sh dota -o "$HOME/out"
 mv "$models/yolo26n-obb.dxnn" "$app/assets/models/"
 bash kit.sh dota -o "$HOME/fallback"
+bash kit.sh final --replay --limit 2 -o "$HOME/replay"
+if bash kit.sh final --limit 1 -o "$HOME/missing" 2> "$HOME/missing.txt"; then
+  echo "final must stop without yolo26m.dxnn"; exit 1
+fi
+grep -q 'Missing yolo26m.dxnn' "$HOME/missing.txt"
 python3 - "$HOME" <<'PY'
 import json, sys
 from pathlib import Path

@@ -2,7 +2,35 @@
 
 [![CPU checks](https://github.com/cmj01moon/DroneTraffic-NPU/actions/workflows/tests.yml/badge.svg)](https://github.com/cmj01moon/DroneTraffic-NPU/actions/workflows/tests.yml)
 
-DEEPX 교육키트의 YOLO26n-OBB로 차량을 검출하고, 지정 영역 침범·격자별 밀집도·방향별 통행량을 계산한다. 터미널 실행이 기본이다. 모델, 강의자료, 원본 데이터는 저장소에 포함하지 않는다. CI의 합성 추론과 실제 NPU 실행을 구분한다. 실제 NPU 성능은 키트에서 측정해야 한다.
+**[발표 자료 열기 (13조)](https://cmj01moon.github.io/DroneTraffic-NPU/six/)** · [추가 실험 코드 설명](#6-추가-실험-코드)
+
+DEEPX 교육키트의 YOLO26n-OBB로 차량을 검출하고, 지정 영역 침범·격자별 밀집도·방향별 통행량을 계산한다. 터미널 실행이 기본이다. 모델과 강의자료, 원본 데이터 전체는 저장소에 포함하지 않는다. 바로 실행할 수 있도록 VisDrone 영상 60프레임만 `sample/`에 넣었다. CI의 합성 추론과 실제 NPU 실행을 구분한다. 실제 NPU 성능은 키트에서 측정해야 한다.
+
+## 바로 실행하기
+
+DEEPX 교육키트에서 다음 명령으로 발표한 앙상블(YOLO26m 2×2 타일 + YOLO26n-OBB)을 실행한다. 데이터는 따로 받지 않아도 된다.
+
+```bash
+git clone https://github.com/cmj01moon/DroneTraffic-NPU.git
+cd DroneTraffic-NPU
+bash kit.sh final
+```
+
+결과는 `outputs/final/`에 저장된다. `result.avi`는 차량 박스와 3×3 밀집도를 그린 영상, `preview.jpg`는 첫 장면, `summary.json`은 정확도와 처리 속도다. `summary.json`의 `saved_result`는 같은 60프레임에서 미리 저장한 결과이므로 실행 결과와 비교할 수 있다.
+
+두 모델은 `~/Workspace/dx-all-suite/workspace/res/models/`에서 찾는다. 다른 위치에 있으면 경로를 지정한다.
+
+```bash
+MODEL_M=/경로/yolo26m.dxnn MODEL=/경로/yolo26n-obb.dxnn bash kit.sh final
+```
+
+NPU나 모델이 없으면 저장된 추론 결과로 같은 영상을 만든다. Python과 NumPy, OpenCV만 필요하며 처리 속도는 측정하지 않는다.
+
+```bash
+bash kit.sh final --replay
+```
+
+시연 영상은 VisDrone2019-MOT-val `uav0000305_00000_v`의 앞 60프레임이다. 앙상블 효과가 가장 컸던 영상이므로 전체 성능을 대표하지 않는다. 전체 결과와 한계는 [결과 정리](docs/result.md)에 있다.
 
 ## 1. 키트에서 처음 실행하기
 
@@ -140,5 +168,60 @@ cat outputs/demo/roi/summary.json
 결과는 출력 폴더의 모드별 하위 디렉터리에 저장된다. `settings.json`은 인자, `objects.jsonl`은 차량별 좌표와 두 침범 비율, `frames.csv`는 단계별 ms와 카운트, `summary.json`은 평균과 누적 통계, `result.avi`는 연속 입력의 결과다. 같은 경로에 다시 실행하면 동명의 파일이 바뀌므로 보존할 실험은 `-o`로 분리한다.
 
 `engine_ms`는 프레임당 모든 동기식 호출 합계다. `app_fps`는 모델 로딩과 워밍업 1회를 제외하고 읽기, 추론, 후처리, 평가, 결과 기록을 포함한다. bench는 영상 인코딩을 제외한다. `run_model` 처리량과 비교할 때는 호출 횟수와 CPU 시간을 함께 보고한다. 실측 전에 특정 방식이 우수하다고 가정하지 않는다.
+
+## 6. 추가 실험 코드
+
+YOLO26m(COCO, 2×2 타일)과 YOLO26n-OBB의 결과를 합쳐 VisDrone-MOT 교통 영상 6개의 밀집도를 분석한 코드다. 농구장 영상 `uav0000086_00000_v`는 제외한다. 결과 수치와 한계는 [발표 자료](https://cmj01moon.github.io/DroneTraffic-NPU/six/)에 있다.
+
+### 파일 설명
+
+실행 위치에서 `NPU`는 키트가 필요하다는 뜻이다. `CPU`는 저장된 추론 결과(`outputs/`)를 다시 읽으므로 NPU가 필요 없다.
+
+| 파일 | 실행 위치 | 역할 |
+|---|---|---|
+| [final_demo.py](final_demo.py) | NPU, CPU | `bash kit.sh final`이 실행하는 최종 시연. `--replay`는 CPU만 사용 |
+| [bench_coco26.py](bench_coco26.py) | NPU | DET-val에서 일반 YOLO26(COCO)을 baseline·grid·roi로 평가 |
+| [bench_coco26_merge.py](bench_coco26_merge.py) | NPU | 위 평가에 IoU 0.4 또는 IoS 0.85 기준의 타일 중복 제거를 추가 |
+| [bench_mot_grid.py](bench_mot_grid.py) | NPU | 영상 6개, 2,382프레임에 YOLO26m 2×2 타일 추론을 실행하고 박스를 저장 |
+| [bench_mot_stream.py](bench_mot_stream.py) | NPU | 0117 영상 100프레임에서 동기 실행과 DX-Stream의 속도·정확도 비교 |
+| [mot_obb_rt.py](mot_obb_rt.py) | NPU | DX-RT로 OBB 추론을 실행하고 프레임별 출력을 저장 |
+| [mot_obb_stream.py](mot_obb_stream.py) | NPU | 같은 OBB 추론의 DX-Stream 버전. `outputs/mot_fusion/export.so`가 필요 |
+| [mot_obb_export.cpp](mot_obb_export.cpp) | NPU | `export.so`의 소스. DX-Stream 출력 텐서를 파일로 저장 |
+| [bench_mot_fusion.py](bench_mot_fusion.py) | CPU | YOLO26m과 OBB 박스를 NMS로 합치고 단독 모델과 비교 |
+| [bench_density_abc.py](bench_density_abc.py) | CPU | 저신뢰도 박스를 거르는 세 방법(전체, 0.25 이상, 0.25 이상 또는 3프레임 연속)의 격자 오차 비교 |
+| [density_demo.py](density_demo.py) | CPU | 밀집도 오차 집계와 0305 도로 ROI 시연 영상 생성 |
+| [demo_six.py](demo_six.py) | CPU | 발표 자료에 쓰는 영상 6개와 격자별 오차 CSV 생성 |
+| [replay_tracking_eval.py](replay_tracking_eval.py) | CPU | 저장된 박스로 추적기를 실행해 ID 교체와 방향별 통과 수 비교 |
+| [mot_sidewalk_roi.py](mot_sidewalk_roi.py) | CPU | 프레임별 인도 다각형을 읽고 차량과의 겹침을 판정하는 모듈 |
+| [bench_mot_sidewalk.py](bench_mot_sidewalk.py) | CPU | 저장된 박스에 인도 ROI를 적용해 침범 의심 차량을 집계 |
+| [test_mot_sidewalk_roi.py](test_mot_sidewalk_roi.py) | CPU | 인도 ROI 판정 단위 테스트. 데이터 없이 실행 가능 |
+| [sidewalk_labeler.py](sidewalk_labeler.py) | CPU | DET 사진의 인도와 침범 차량을 브라우저에서 표시하는 도구 |
+
+인도 ROI의 제작 방법, 판정 기준, 한계는 [MOT_SIDEWALK_INTEGRATION.md](MOT_SIDEWALK_INTEGRATION.md)에 정리했다.
+
+### 실행 순서
+
+[3장](#3-visdrone-mot-통행량)의 MOT 데이터와 `~/Workspace/dx-all-suite/workspace/res/models/`의 `yolo26m.dxnn`, `yolo26n-obb.dxnn`이 필요하다. Pillow와 ffmpeg도 사용하며, `density_demo.py`는 NanumSquare 글꼴이 필요하다. 뒤 단계가 앞 단계의 결과를 읽으므로 순서대로 실행한다. 합친 결과 `outputs/mot_fusion/full_boxes.jsonl`은 저장소에 있으므로, MOT 데이터만 받으면 마지막 세 명령을 바로 실행할 수 있다.
+
+```bash
+python3 bench_mot_grid.py          # YOLO26m 박스 저장
+python3 bench_density_abc.py       # 선택: 신뢰도 기준 비교
+python3 mot_obb_rt.py pilot        # 90프레임 OBB 추론
+python3 bench_mot_fusion.py sweep  # OBB 신뢰도 기준 비교
+python3 mot_obb_rt.py full         # 전체 OBB 추론
+python3 bench_mot_fusion.py full   # full_boxes.jsonl 생성
+python3 density_demo.py
+python3 demo_six.py
+python3 replay_tracking_eval.py
+```
+
+`mot_obb_rt.py full`은 90프레임 비교에서 합친 결과의 격자 오차가 YOLO26m보다 작을 때만 진행한다.
+
+인도 ROI 실험은 저장소에 포함된 `datasets/mot_sidewalk_labeling/mot_sidewalk_rois_refined.json`과 별도로 받은 MOT 데이터를 사용한다. 결과는 침범 의심 후보이며 실제 위반을 확정하지 않는다.
+
+```bash
+python3 test_mot_sidewalk_roi.py
+python3 bench_mot_sidewalk.py --source fusion -o outputs/mot_sidewalk_fusion
+```
 
 [VisDrone 공식 배포](https://github.com/VisDrone/VisDrone-Dataset) · [DET 미러](https://github.com/ultralytics/assets/releases/download/v0.0.0/VisDrone2019-DET-val.zip) · [MOT val](https://drive.google.com/file/d/1rqnKe9IgU_crMaxRoel9_nuUsMEBBVQu/view) · [DX-RT Python API](https://developer.deepx.ai/tech-docs/DXNN-SDK/DX-RT/10_02_Python_API_Reference/)

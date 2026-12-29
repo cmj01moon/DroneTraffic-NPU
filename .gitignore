@@ -1,6 +1,12 @@
-datasets/
+datasets/*
+!datasets/mot_sidewalk_labeling/
 models/
-outputs/
+outputs/*
+!outputs/mot_fusion/
+outputs/mot_fusion/*
+!outputs/mot_fusion/full_boxes.jsonl
+!outputs/mot_fusion/full.csv
+!outputs/mot_fusion/pilot_sweep.csv
 *.dxnn
 *.zip
 *.part

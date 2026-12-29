@@ -1,0 +1,550 @@
+{
+  "note": "Internal leave-one-visual-anchor-out mask IoU at 256x144. Sequence selection uses these same held-out checks; NOT independent test and NOT physical sidewalk GT.",
+  "sequences": {
+    "uav0000117_02622_v": {
+      "anchors": 9,
+      "held_out": 7,
+      "interpolation_iou": 0.8651394846079612,
+      "motion_iou": 0.724680056627318,
+      "selected": "interpolation",
+      "selected_iou": 0.8651394846079612,
+      "reliable_image_pairs": 92,
+      "sample_pairs": 92,
+      "records": [
+        {
+          "frame": 45,
+          "interpolation_iou": 0.9137402781051143,
+          "motion_iou": 0.7230528899799152,
+          "changed": true
+        },
+        {
+          "frame": 88,
+          "interpolation_iou": 0.6639549436795995,
+          "motion_iou": 0.6343022057307771,
+          "changed": true
+        },
+        {
+          "frame": 131,
+          "interpolation_iou": 0.6737981374276365,
+          "motion_iou": 0.6507976071784646,
+          "changed": true
+        },
+        {
+          "frame": 175,
+          "interpolation_iou": 0.9500322372662798,
+          "motion_iou": 0.7673179396092362,
+          "changed": true
+        },
+        {
+          "frame": 219,
+          "interpolation_iou": 0.9337139232477006,
+          "motion_iou": 0.7118105688709212,
+          "changed": true
+        },
+        {
+          "frame": 262,
+          "interpolation_iou": 0.9431448992852501,
+          "motion_iou": 0.7126876655872829,
+          "changed": true
+        },
+        {
+          "frame": 305,
+          "interpolation_iou": 0.9775919732441471,
+          "motion_iou": 0.872791519434629,
+          "changed": true
+        }
+      ]
+    },
+    "uav0000137_00458_v": {
+      "anchors": 18,
+      "held_out": 16,
+      "interpolation_iou": 0.5531466835173208,
+      "motion_iou": 0.5836769147053363,
+      "selected": "motion",
+      "selected_iou": 0.5836769147053363,
+      "reliable_image_pairs": 67,
+      "sample_pairs": 70,
+      "records": [
+        {
+          "frame": 30,
+          "interpolation_iou": 0.8038476046774802,
+          "motion_iou": 0.7391304347826086,
+          "changed": true
+        },
+        {
+          "frame": 59,
+          "interpolation_iou": 0.615891614793116,
+          "motion_iou": 0.743926722421346,
+          "changed": true
+        },
+        {
+          "frame": 88,
+          "interpolation_iou": 0.4967296511627907,
+          "motion_iou": 0.5573212258796821,
+          "changed": true
+        },
+        {
+          "frame": 117,
+          "interpolation_iou": 0.7684305744007237,
+          "motion_iou": 0.7618190004502476,
+          "changed": true
+        },
+        {
+          "frame": 146,
+          "interpolation_iou": 0.16646341463414635,
+          "motion_iou": 0.39956011730205276,
+          "changed": true
+        },
+        {
+          "frame": 175,
+          "interpolation_iou": 0.684434270765206,
+          "motion_iou": 0.61125,
+          "changed": true
+        },
+        {
+          "frame": 177,
+          "interpolation_iou": 0.6789439374185137,
+          "motion_iou": 0.6328348711422208,
+          "changed": true
+        },
+        {
+          "frame": 184,
+          "interpolation_iou": 0.5152838427947598,
+          "motion_iou": 0.7054973821989529,
+          "changed": true
+        },
+        {
+          "frame": 191,
+          "interpolation_iou": 0.5104166666666666,
+          "motion_iou": 0.6083257368580979,
+          "changed": true
+        },
+        {
+          "frame": 198,
+          "interpolation_iou": 0.09199559679194842,
+          "motion_iou": 0.09199559679194842,
+          "changed": false
+        },
+        {
+          "frame": 204,
+          "interpolation_iou": 0.1654485049833887,
+          "motion_iou": 0.1654485049833887,
+          "changed": false
+        },
+        {
+          "frame": 209,
+          "interpolation_iou": 0.18975493533015658,
+          "motion_iou": 0.18975493533015658,
+          "changed": false
+        },
+        {
+          "frame": 215,
+          "interpolation_iou": 0.6826870562534134,
+          "motion_iou": 0.6826870562534134,
+          "changed": false
+        },
+        {
+          "frame": 221,
+          "interpolation_iou": 0.7631740196078431,
+          "motion_iou": 0.7299539170506912,
+          "changed": true
+        },
+        {
+          "frame": 227,
+          "interpolation_iou": 0.9183813443072703,
+          "motion_iou": 0.920123414466918,
+          "changed": true
+        },
+        {
+          "frame": 230,
+          "interpolation_iou": 0.7984639016897082,
+          "motion_iou": 0.7992017193736567,
+          "changed": true
+        }
+      ]
+    },
+    "uav0000182_00000_v": {
+      "anchors": 18,
+      "held_out": 16,
+      "interpolation_iou": 0.37621689891921256,
+      "motion_iou": 0.4104345176313179,
+      "selected": "motion",
+      "selected_iou": 0.4104345176313179,
+      "reliable_image_pairs": 98,
+      "sample_pairs": 103,
+      "records": [
+        {
+          "frame": 46,
+          "interpolation_iou": 0.31592039800995025,
+          "motion_iou": 0.3767857142857143,
+          "changed": true
+        },
+        {
+          "frame": 91,
+          "interpolation_iou": 0.32370433305012747,
+          "motion_iou": 0.35814360770577935,
+          "changed": true
+        },
+        {
+          "frame": 137,
+          "interpolation_iou": 0.026559865092748734,
+          "motion_iou": 0.026559865092748734,
+          "changed": false
+        },
+        {
+          "frame": 182,
+          "interpolation_iou": 0.026559865092748734,
+          "motion_iou": 0.026559865092748734,
+          "changed": false
+        },
+        {
+          "frame": 227,
+          "interpolation_iou": 0.3256247668780306,
+          "motion_iou": 0.3974307507025291,
+          "changed": true
+        },
+        {
+          "frame": 234,
+          "interpolation_iou": 0.3256247668780306,
+          "motion_iou": 0.3973406335549472,
+          "changed": true
+        },
+        {
+          "frame": 244,
+          "interpolation_iou": 0.7932747420710737,
+          "motion_iou": 0.7913340935005702,
+          "changed": true
+        },
+        {
+          "frame": 254,
+          "interpolation_iou": 0.5415803492157443,
+          "motion_iou": 0.5243116578793204,
+          "changed": true
+        },
+        {
+          "frame": 264,
+          "interpolation_iou": 0.3255386232264845,
+          "motion_iou": 0.35185185185185186,
+          "changed": true
+        },
+        {
+          "frame": 273,
+          "interpolation_iou": 0.35935234412759787,
+          "motion_iou": 0.36352598348712967,
+          "changed": true
+        },
+        {
+          "frame": 283,
+          "interpolation_iou": 0.46450503561778433,
+          "motion_iou": 0.4953388762912572,
+          "changed": true
+        },
+        {
+          "frame": 293,
+          "interpolation_iou": 0.7495801847187238,
+          "motion_iou": 0.851078167115903,
+          "changed": true
+        },
+        {
+          "frame": 303,
+          "interpolation_iou": 0.48563882469461866,
+          "motion_iou": 0.6506849315068494,
+          "changed": true
+        },
+        {
+          "frame": 318,
+          "interpolation_iou": 0.4753727971079982,
+          "motion_iou": 0.4753727971079982,
+          "changed": false
+        },
+        {
+          "frame": 333,
+          "interpolation_iou": 0.386851399076338,
+          "motion_iou": 0.386851399076338,
+          "changed": false
+        },
+        {
+          "frame": 348,
+          "interpolation_iou": 0.09378208784940102,
+          "motion_iou": 0.09378208784940102,
+          "changed": false
+        }
+      ]
+    },
+    "uav0000268_05773_v": {
+      "anchors": 9,
+      "held_out": 7,
+      "interpolation_iou": 0.9629666388917799,
+      "motion_iou": 0.9442687872384585,
+      "selected": "interpolation",
+      "selected_iou": 0.9629666388917799,
+      "reliable_image_pairs": 238,
+      "sample_pairs": 238,
+      "records": [
+        {
+          "frame": 123,
+          "interpolation_iou": 0.9518716577540107,
+          "motion_iou": 0.9598286020353508,
+          "changed": true
+        },
+        {
+          "frame": 245,
+          "interpolation_iou": 0.9301705756929638,
+          "motion_iou": 0.8890052356020942,
+          "changed": true
+        },
+        {
+          "frame": 367,
+          "interpolation_iou": 0.9573434125269978,
+          "motion_iou": 0.9043659043659044,
+          "changed": true
+        },
+        {
+          "frame": 489,
+          "interpolation_iou": 0.9622030237580994,
+          "motion_iou": 0.9175039661554732,
+          "changed": true
+        },
+        {
+          "frame": 612,
+          "interpolation_iou": 0.9814207650273225,
+          "motion_iou": 0.9814207650273225,
+          "changed": false
+        },
+        {
+          "frame": 734,
+          "interpolation_iou": 0.9813186813186813,
+          "motion_iou": 0.9813186813186813,
+          "changed": false
+        },
+        {
+          "frame": 856,
+          "interpolation_iou": 0.9764383561643836,
+          "motion_iou": 0.9764383561643836,
+          "changed": false
+        }
+      ]
+    },
+    "uav0000305_00000_v": {
+      "anchors": 18,
+      "held_out": 16,
+      "interpolation_iou": 0.5682064095656242,
+      "motion_iou": 0.5576308070291514,
+      "selected": "interpolation",
+      "selected_iou": 0.5682064095656242,
+      "reliable_image_pairs": 45,
+      "sample_pairs": 55,
+      "records": [
+        {
+          "frame": 24,
+          "interpolation_iou": 0.91562608394034,
+          "motion_iou": 0.9183815229660501,
+          "changed": true
+        },
+        {
+          "frame": 47,
+          "interpolation_iou": 0.8568877551020408,
+          "motion_iou": 0.8749250406921957,
+          "changed": true
+        },
+        {
+          "frame": 70,
+          "interpolation_iou": 0.9516372348921821,
+          "motion_iou": 0.9509316770186336,
+          "changed": true
+        },
+        {
+          "frame": 93,
+          "interpolation_iou": 0.9452657514959522,
+          "motion_iou": 0.9452657514959522,
+          "changed": false
+        },
+        {
+          "frame": 115,
+          "interpolation_iou": 0.8230556254719356,
+          "motion_iou": 0.8230556254719356,
+          "changed": false
+        },
+        {
+          "frame": 138,
+          "interpolation_iou": 0.870075516331544,
+          "motion_iou": 0.8655234657039711,
+          "changed": true
+        },
+        {
+          "frame": 142,
+          "interpolation_iou": 0.949685534591195,
+          "motion_iou": 0.9503383852826232,
+          "changed": true
+        },
+        {
+          "frame": 145,
+          "interpolation_iou": 1.0,
+          "motion_iou": 0.9874440334825774,
+          "changed": true
+        },
+        {
+          "frame": 148,
+          "interpolation_iou": 0.7793443179887889,
+          "motion_iou": 0.606502677116474,
+          "changed": true
+        },
+        {
+          "frame": 151,
+          "interpolation_iou": 0.1955046869335543,
+          "motion_iou": 0.1955046869335543,
+          "changed": false
+        },
+        {
+          "frame": 154,
+          "interpolation_iou": 0.14723855643952496,
+          "motion_iou": 0.14723855643952496,
+          "changed": false
+        },
+        {
+          "frame": 157,
+          "interpolation_iou": 0.13153138995835625,
+          "motion_iou": 0.13153138995835625,
+          "changed": false
+        },
+        {
+          "frame": 161,
+          "interpolation_iou": 0.09440191051485566,
+          "motion_iou": 0.09440191051485566,
+          "changed": false
+        },
+        {
+          "frame": 164,
+          "interpolation_iou": 0.09440191051485566,
+          "motion_iou": 0.09440191051485566,
+          "changed": false
+        },
+        {
+          "frame": 169,
+          "interpolation_iou": 0.1385371254584458,
+          "motion_iou": 0.1385371254584458,
+          "changed": false
+        },
+        {
+          "frame": 176,
+          "interpolation_iou": 0.198109153416416,
+          "motion_iou": 0.198109153416416,
+          "changed": false
+        }
+      ]
+    },
+    "uav0000339_00001_v": {
+      "anchors": 18,
+      "held_out": 16,
+      "interpolation_iou": 0.7189506922376493,
+      "motion_iou": 0.7082970959815611,
+      "selected": "interpolation",
+      "selected_iou": 0.7189506922376493,
+      "reliable_image_pairs": 77,
+      "sample_pairs": 79,
+      "records": [
+        {
+          "frame": 35,
+          "interpolation_iou": 0.8854309165526676,
+          "motion_iou": 0.9148639218422889,
+          "changed": true
+        },
+        {
+          "frame": 69,
+          "interpolation_iou": 0.488759367194005,
+          "motion_iou": 0.5731097381582818,
+          "changed": true
+        },
+        {
+          "frame": 104,
+          "interpolation_iou": 0.38167308750687945,
+          "motion_iou": 0.5006131207847946,
+          "changed": true
+        },
+        {
+          "frame": 138,
+          "interpolation_iou": 0.13502202643171807,
+          "motion_iou": 0.13502202643171807,
+          "changed": false
+        },
+        {
+          "frame": 145,
+          "interpolation_iou": 0.3286476005816772,
+          "motion_iou": 0.3286476005816772,
+          "changed": false
+        },
+        {
+          "frame": 152,
+          "interpolation_iou": 0.6334365325077399,
+          "motion_iou": 0.6334365325077399,
+          "changed": false
+        },
+        {
+          "frame": 159,
+          "interpolation_iou": 0.8004307250538406,
+          "motion_iou": 0.8029485796476088,
+          "changed": true
+        },
+        {
+          "frame": 166,
+          "interpolation_iou": 0.776695652173913,
+          "motion_iou": 0.753984753984754,
+          "changed": true
+        },
+        {
+          "frame": 172,
+          "interpolation_iou": 0.661543190900707,
+          "motion_iou": 0.6189297865759357,
+          "changed": true
+        },
+        {
+          "frame": 179,
+          "interpolation_iou": 0.6698907956318253,
+          "motion_iou": 0.6983240223463687,
+          "changed": true
+        },
+        {
+          "frame": 186,
+          "interpolation_iou": 0.9370847987495116,
+          "motion_iou": 0.9018097805159799,
+          "changed": true
+        },
+        {
+          "frame": 193,
+          "interpolation_iou": 0.9243027888446215,
+          "motion_iou": 0.9246411483253588,
+          "changed": true
+        },
+        {
+          "frame": 200,
+          "interpolation_iou": 0.993689524610854,
+          "motion_iou": 0.9928481278923013,
+          "changed": true
+        },
+        {
+          "frame": 207,
+          "interpolation_iou": 0.9836272040302267,
+          "motion_iou": 0.9458333333333333,
+          "changed": true
+        },
+        {
+          "frame": 215,
+          "interpolation_iou": 0.9715719063545151,
+          "motion_iou": 0.9540182270091135,
+          "changed": true
+        },
+        {
+          "frame": 241,
+          "interpolation_iou": 0.9314049586776859,
+          "motion_iou": 0.6537228357677235,
+          "changed": true
+        }
+      ]
+    }
+  },
+  "overall": {
+    "held_out": 78,
+    "interpolation_iou": 0.6187317155427576,
+    "selected_iou": 0.6320133257786799
+  }
+}

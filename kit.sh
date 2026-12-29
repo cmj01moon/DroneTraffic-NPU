@@ -19,6 +19,25 @@ status=$(pick dxrt-cli dxcli)
 parse=$(pick parse_model dxparse)
 run=$(pick run_model dxrun)
 root=${DX_ROOT:-$HOME}
+if [[ ${1:-} == final ]]; then
+  # The fusion results used the DX-All-Suite model folder, so prefer it.
+  shift
+  model_dir="$DX_ALL_SUITE/workspace/res/models"
+  obb=${MODEL:-"$model_dir/yolo26n-obb.dxnn"}
+  model_m=${MODEL_M:-"$model_dir/yolo26m.dxnn"}
+  if [[ -z ${MODEL:-} && ! -f "$obb" ]]; then
+    for folder in "$examples" "$app"; do
+      if [[ -f "$folder/assets/models/yolo26n-obb.dxnn" ]]; then obb="$folder/assets/models/yolo26n-obb.dxnn"; break; fi
+    done
+  fi
+  if [[ -z ${MODEL_M:-} && ! -f "$model_m" ]]; then
+    for folder in "$examples" "$app"; do
+      if [[ -f "$folder/assets/models/yolo26m.dxnn" ]]; then model_m="$folder/assets/models/yolo26m.dxnn"; break; fi
+    done
+  fi
+  "$py" final_demo.py --model-m "$model_m" --model-obb "$obb" "$@"
+  exit
+fi
 if [[ -z ${MODEL:-} ]]; then
   for folder in "$examples" "$app"; do
     candidate="$folder/assets/models/yolo26n-obb.dxnn"
@@ -69,5 +88,5 @@ case "$action" in
     [[ -s datasets/sequence.txt ]] || { echo "First run python3 data.py mot"; exit 1; }
     seq=${SEQ:-$(cat datasets/sequence.txt)}
     "$py" main.py --mode baseline --task all -i "$seq" --mot-gt "$(dirname "$(dirname "$seq")")/annotations/$(basename "$seq").txt" --limit 100 -o outputs/track "$@" ;;
-  *) echo "Usage: bash kit.sh check|profile|run|dota|demo|baseline|grid|roi|bench|track"; exit 2 ;;
+  *) echo "Usage: bash kit.sh check|final|profile|run|dota|demo|baseline|grid|roi|bench|track"; exit 2 ;;
 esac
