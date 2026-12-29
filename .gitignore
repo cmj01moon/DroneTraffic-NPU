@@ -1,0 +1,10 @@
+datasets/
+models/
+outputs/
+*.dxnn
+*.zip
+*.part
+__pycache__/
+*.pyc
+.venv/
+.env

@@ -1,0 +1,96 @@
+"""Offline tests with a controlled tensor fixture. No hardware, model or network."""
+import contextlib
+import io
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import unittest
+import cv2
+import numpy as np
+
+from vision import Detection, rect, decode, infer
+from data import annotations, evaluate
+from traffic import Tracker, cells, stats
+from main import options, run, MODES
+
+
+class Fixture:
+    """Simulate the decoded output of a single bright synthetic object."""
+    def run(self, inputs):
+        frame = inputs[0]
+        assert frame.shape==(1,1024,1024,3) and frame.dtype==np.uint8
+        rows = np.zeros((1,300,7),np.float32)
+        x,y,w,h = cv2.boundingRect((frame[0,:,:,0]>230).astype("uint8"))
+        if w and h:
+            rows[0,0] = [x+w/2,y+h/2,w,h,.91,10,0]
+        return [rows]
+
+
+def car(x,y):
+    return Detection(rect(x-10,y-10,20,20),.9,9)
+
+
+class Project(unittest.TestCase):
+    def test_vis(self):
+        with TemporaryDirectory() as temp:
+            txt = Path(temp)/"gt.txt"
+            for mot in (False,True):
+                prefix = "1,5," if mot else ""
+                txt.write_text("".join(prefix+f"{30*i},0,20,20,1,{i},0,0\n" for i in range(12))
+                               +prefix+"410,0,20,20,0,4,0,0\n")
+                gt = annotations(txt,mot)[int(mot)]
+                self.assertEqual([p[0,0] for p in gt[0]], [120,150,180,270])
+                result = evaluate([car(130,10),car(130,10),car(420,10)],gt,rect(100,0,100,50))
+                self.assertEqual((result["tp"],result["fp"],result["fn"]),(1,1,3))
+
+    def test_rotate_and_filter(self):
+        raw = np.zeros((1,300,7),np.float32)
+        raw[0,:3] = [[200,300,80,20,.9,9,np.pi/4],[1,1,2,2,.8,0,0],[2,2,1,1,.1,10,0]]
+        ds = decode([raw],(2,0,100),(30,40,542,452),0,.3)
+        self.assertEqual(len(ds),1)
+        np.testing.assert_allclose(ds[0].center,[130,140],atol=.001)
+        ratios,_ = stats(ds,rect(112,150,9,9),.1)
+        self.assertLess(ratios[0][0],ratios[0][1])
+        with self.assertRaises(ValueError):
+            decode([np.zeros(6)],(),(),0,.3)
+
+    def test_grid_and_roi(self):
+        img = np.zeros((300,500,3),np.uint8)
+        img[142:158,242:258] = 255
+        roi = rect(150,60,200,180)
+        args = options(["-i","test"])
+        for mode,calls in zip(MODES,[1,4,2]):
+            ds,times,_ = infer(Fixture(),img,mode,roi,args)
+            self.assertEqual(times["calls"],calls)
+            self.assertEqual(len(ds),1)
+            np.testing.assert_allclose(ds[0].center,[250,150],atol=1)
+            self.assertEqual(stats(ds,roi,.3)[1],[1,1])
+        self.assertEqual(cells([[0,0],[499,299]],500,300,2).tolist(),[[1,0],[0,1]])
+
+    def test_finite_line(self):
+        tracker = Tracker(np.float32([[20,50],[90,50]]))
+        for y in (40,48,50,55,60,50,40):
+            tracker.update([car(42,y),car(70,100-y),car(110,y)])
+        self.assertEqual(tracker.count,[1,1])
+
+    def test_outputs(self):
+        with TemporaryDirectory() as temp, contextlib.redirect_stdout(io.StringIO()):
+            root = Path(temp)
+            seq = root/"seq"
+            seq.mkdir()
+            for i,y in enumerate([70,76,80,86,90],1):
+                frame = np.zeros((160,240,3),np.uint8)
+                frame[y-8:y+8,65:81] = 255
+                self.assertTrue(cv2.imwrite(str(seq/f"{i:04}.png"),frame))
+            for task in ("intrusion","density","tracking"):
+                for mode in MODES:
+                    args = options(["-i",str(seq),"-o",str(root/task),"--task",task,"--mode",mode])
+                    s = run(Fixture(),args,mode)
+                    self.assertEqual(s["frames"],5)
+                    self.assertEqual(s["mean_vehicles"],1)
+                    self.assertEqual(s["positive"],int(task=="tracking"))
+                    self.assertTrue((root/task/mode/"result.avi").stat().st_size>0)
+                    self.assertEqual(len((root/task/mode/"objects.jsonl").read_text().splitlines()),5)
+
+
+if __name__=="__main__":
+    unittest.main()
