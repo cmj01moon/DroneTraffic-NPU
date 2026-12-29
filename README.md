@@ -4,7 +4,27 @@
 
 **[발표 자료 열기 (13조)](https://cmj01moon.github.io/DroneTraffic-NPU/six/)** · [실험 과정과 모델 선택](#실험-과정과-모델-선택) · [추가 실험 코드 설명](#6-추가-실험-코드)
 
-DEEPX 교육키트의 YOLO26n-OBB로 차량을 검출하고, 지정 영역 침범·격자별 밀집도·방향별 통행량을 계산한다. 터미널 실행이 기본이다. 모델과 강의자료, 원본 데이터 전체는 저장소에 포함하지 않는다. 바로 실행할 수 있도록 VisDrone 영상 60프레임만 `sample/`에 넣었다. CI의 합성 추론과 실제 NPU 실행을 구분한다. 실제 NPU 성능은 키트에서 측정해야 한다.
+드론 영상에서 차량을 검출해 화면을 3×3으로 나눈 칸별 차량 수와 점유율을 보여주는 프로젝트다. DEEPX DX-M1 NPU에서 성격이 다른 두 모델을 실행하고 결과를 합친다. 비스듬히 찍은 장면은 YOLO26m이, 위에서 내려다본 장면은 YOLO26n-OBB가 보완한다.
+
+| YOLO26m: 6대 | YOLO26n-OBB: 28대 | 결합: 29대 |
+|:---:|:---:|:---:|
+| ![YOLO26m이 찾은 차량 6대](docs/six/assets/pipe_m.jpg) | ![YOLO26n-OBB가 찾은 차량 28대](docs/six/assets/pipe_obb.jpg) | ![두 모델을 합쳐 찾은 차량 29대](docs/six/assets/pipe_fused.jpg) |
+
+위에서 내려다본 0305 영상의 첫 프레임이며 정답은 29대다. 결합 효과가 가장 큰 영상의 예시로, 대수가 같아도 모든 박스가 정확하다는 뜻은 아니다.
+
+**처리 순서:** 드론 영상 → YOLO26m(2×2 타일)과 YOLO26n-OBB(전체 화면) → 겹치는 박스 정리 → 3×3 밀집도 계산 → 결과 영상
+
+![키트에서 실행한 결과 화면. 초록 박스는 검출한 차량, 노란 선은 3×3 격자다.](docs/final_preview.jpg)
+
+키트에서 `bash kit.sh final`을 실행한 화면이다. P는 예측, GT는 정답의 차량 수와 점유율이다.
+
+| 교통 영상 6개, 2,382프레임 | YOLO26m | 결합 |
+|---|---:|---:|
+| 검출 F1 | 0.625 | **0.664** |
+| 칸별 차량 수 오차 | 0.87대 | **0.78대** |
+| 프레임당 처리 시간 | **297ms** | 364ms |
+
+지정 영역 침범, 방향별 통행량, 인도 침범 의심 표시도 실험했지만 정확도를 검증하지 않아 주요 결과에는 넣지 않았다. 모델과 강의자료, 원본 데이터 전체는 저장소에 포함하지 않는다.
 
 ## 바로 실행하기
 
@@ -58,6 +78,23 @@ MOT-val에서 농구장 영상 `uav0000086_00000_v`는 제외했다. 사용한 �
 - **모델의 학습 데이터:** YOLO26m은 일반 사진 데이터셋 COCO, YOLO26n-OBB는 항공 사진 데이터셋 DOTA로 학습된 모델이다.
 - **직접 만든 데이터:** 인도 영역은 MOT 영상의 기준 프레임 90장에 표시한 뒤 나머지 프레임에 보간·보정했다. VisDrone이 제공하는 정답이 아니다.
 - **저장소에 포함한 데이터:** 0305 영상의 앞 60프레임과 정답, 인도 영역 좌표다. 전체 데이터는 [2장](#2-첫-실행과-2분-시연)과 [3장](#3-visdrone-mot-통행량)의 방법으로 받는다.
+
+### 데이터셋 출처
+
+영상과 정답은 [VisDrone 공식 저장소](https://github.com/VisDrone/VisDrone-Dataset)에서 배포하는 자료다. 공식 저장소가 안내하는 논문은 다음과 같다.
+
+```bibtex
+@article{zhu2021detection,
+  title={Detection and tracking meet drones challenge},
+  author={Zhu, Pengfei and Wen, Longyin and Du, Dawei and Bian, Xiao and Fan, Heng and Hu, Qinghua and Ling, Haibin},
+  journal={IEEE Transactions on Pattern Analysis and Machine Intelligence},
+  volume={44},
+  number={11},
+  pages={7380--7399},
+  year={2021},
+  publisher={IEEE}
+}
+```
 
 ## 실험 과정과 모델 선택
 
