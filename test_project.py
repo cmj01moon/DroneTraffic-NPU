@@ -1,6 +1,8 @@
 """Offline tests with a controlled tensor fixture. No hardware, model or network."""
 import contextlib
 import io
+import json
+from unittest.mock import patch
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
@@ -10,7 +12,7 @@ import numpy as np
 from vision import Detection, rect, decode, infer
 from data import annotations, evaluate
 from traffic import Tracker, cells, stats
-from main import options, run, MODES
+from main import main, options, run, MODES
 
 
 class Fixture:
@@ -71,6 +73,20 @@ class Project(unittest.TestCase):
         for y in (40,48,50,55,60,50,40):
             tracker.update([car(42,y),car(70,100-y),car(110,y)])
         self.assertEqual(tracker.count,[1,1])
+
+    @unittest.skipUnless(Path("datasets/demo.txt").exists(),"Run python3 data.py det to test real input")
+    def test_det_download_and_cli(self):
+        root = Path("datasets/VisDrone2019-DET-val")
+        image = Path(Path("datasets/demo.txt").read_text().strip())
+        self.assertEqual(len(list((root/"images").glob("*.jpg"))),548)
+        with TemporaryDirectory() as temp, patch("main.load_engine",return_value=Fixture()), contextlib.redirect_stdout(io.StringIO()):
+            model = Path(temp)/"fixture.dxnn"
+            model.touch()
+            main(["-i",str(image),"-m",str(model),"--mode","compare","--det-gt",
+                  str(root/"annotations"),"-o",temp])
+            self.assertTrue((Path(temp)/"comparison.jpg").is_file())
+            self.assertEqual(len((Path(temp)/"comparison.csv").read_text().splitlines()),4)
+            self.assertGreater(json.loads((Path(temp)/"grid/summary.json").read_text())["gt"],0)
 
     def test_outputs(self):
         with TemporaryDirectory() as temp, contextlib.redirect_stdout(io.StringIO()):

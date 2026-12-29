@@ -89,6 +89,8 @@ def run(engine,a,mode):
     dump(out/"settings.json",dict(vars(a),mode=mode))
     mot = annotations(a.mot_gt,True) if a.mot_gt else {}
     sequence = not a.det_gt and (a.input.is_dir() or a.input.suffix.lower() not in IMAGES)
+    if a.det_gt and a.input.is_file() and a.input.suffix.lower() not in IMAGES:
+        raise ValueError("DET annotations require images")
     if not sequence and a.task=="tracking":
         raise ValueError("Tracking requires a sequence")
     tracker = writer = None
@@ -183,6 +185,14 @@ def main(argv=None):
             table = csv.DictWriter(f,fieldnames=results[0].keys())
             table.writeheader()
             table.writerows(results)
+        if not a.no_media and a.input.suffix.lower() in IMAGES:
+            panels = []
+            for m in MODES:
+                image = cv2.imread(str(a.out/m/(a.input.stem+".jpg")))
+                h,w = image.shape[:2]
+                panels.append(cv2.resize(image,(640,max(1,round(640*h/w)))))
+            if not cv2.imwrite(str(a.out/"comparison.jpg"),cv2.hconcat(panels)):
+                raise OSError("Cannot write comparison image")
 
 
 if __name__=="__main__":

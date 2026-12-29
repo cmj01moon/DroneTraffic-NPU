@@ -111,11 +111,19 @@ def load_engine(path):
             print(name, info)
             if name.startswith("get_input") and (len(info)!=1 or
                     list(info[0]["shape"]) not in ([1,SIZE,SIZE,3], [SIZE,SIZE,3]) or
-                    np.dtype(info[0]["dtype"]) != np.uint8):
+                    str(info[0]["dtype"]).lower() not in ("uint8","<class 'numpy.uint8'>","uint8_t","|u1")):
                 raise ValueError("Need one NHWC 1024x1024 RGB uint8 tensor")
     if hasattr(engine,"get_input_size") and engine.get_input_size()!=SIZE*SIZE*3:
         raise ValueError("Unexpected model input size")
     return engine
+
+
+def restore_example(row,transform,crop,threshold):
+    s,px,py = transform
+    x,y,w,h,score,cls,angle = row.tolist()
+    cx,cy = (x-px)/s+crop[0], (y-py)/s+crop[1]
+    return dict(cx=cx,cy=cy,width=w/s,height=h/s,degrees=math.degrees(angle),
+                vehicle=cls in DOTA_VEHICLES,above_threshold=score>=threshold)
 
 
 def infer(engine, image, mode, roi, args, trace=False):
@@ -143,7 +151,8 @@ def infer(engine, image, mode, roi, args, trace=False):
             best = ids[np.argmax(rows[ids,4])] if len(ids) else np.argmax(rows[:,4])
             samples.append(dict(crop=crop,scale_pad=transform,shape=list(arr.shape),
                                 dtype=str(arr.dtype),score_range=[float(rows[:,4].min()),float(rows[:,4].max())],
-                                raw=rows[best].tolist(),kept_before_merge=len(batch)))
+                                raw=rows[best].tolist(),kept_before_merge=len(batch),
+                                restored=restore_example(rows[best],transform,crop,args.conf)))
     t = clock()
     result = merge(dets,args.nms) if len(tiles)>1 else dets
     post += clock()-t
